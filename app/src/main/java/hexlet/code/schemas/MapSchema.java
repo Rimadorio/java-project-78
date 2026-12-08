@@ -25,20 +25,17 @@ public class MapSchema extends BaseSchema<Map<?, ?>> {
 
     @Override
     protected boolean validate(Map<?, ?> value) {
-        // Проверка размера
+
         if (size != null && value.size() != size) {
             return false;
         }
 
-        // Проверка вложенных значений
+
         for (Map.Entry<String, BaseSchema<?>> entry : shapes.entrySet()) {
             String key = entry.getKey();
             BaseSchema<?> schema = entry.getValue();
             Object actualValue = value.get(key);
 
-            // Приводим к BaseSchema<Object>, чтобы вызвать isValid с Object
-            // Если ключа нет в мапе, actualValue будет null,
-            // и схема сама решит, валидно ли это (в зависимости от required())
             if (!((BaseSchema<Object>) schema).isValid(actualValue)) {
                 return false;
             }

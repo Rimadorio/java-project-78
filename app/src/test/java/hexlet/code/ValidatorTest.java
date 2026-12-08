@@ -52,27 +52,22 @@ class ValidatorTest {
 
         assertThat(schema.isValid(5)).isTrue();
 
-        // Пока не вызван required(), null валиден
         assertThat(schema.isValid(null)).isTrue();
         assertThat(schema.positive().isValid(null)).isTrue();
 
-        // Включаем required
         schema.required();
         assertThat(schema.isValid(null)).isFalse();
         assertThat(schema.isValid(10)).isTrue();
 
-        // Проверка positive (ноль не положительный)
         assertThat(schema.isValid(-10)).isFalse();
         assertThat(schema.isValid(0)).isFalse();
 
-        // Проверка диапазона
         schema.range(5, 10);
-        assertThat(schema.isValid(5)).isTrue();  // граница включена
-        assertThat(schema.isValid(10)).isTrue(); // граница включена
+        assertThat(schema.isValid(5)).isTrue();  
+        assertThat(schema.isValid(10)).isTrue(); 
         assertThat(schema.isValid(4)).isFalse();
         assertThat(schema.isValid(11)).isFalse();
-
-        // Перезапись диапазона
+        
         schema.range(6, 9);
         assertThat(schema.isValid(5)).isFalse();
         assertThat(schema.isValid(10)).isFalse();
@@ -85,29 +80,29 @@ class ValidatorTest {
         Validator v = new Validator();
         MapSchema schema = v.map();
 
-        // Пока не вызван required(), null валиден
+        
         assertThat(schema.isValid(null)).isTrue();
 
         schema.required();
 
         assertThat(schema.isValid(null)).isFalse();
-        // Пустая мапа валидна
+        
         assertThat(schema.isValid(new HashMap<>())).isTrue();
 
         Map<String, String> data = new HashMap<>();
         data.put("key1", "value1");
         assertThat(schema.isValid(data)).isTrue();
 
-        // Проверка размера
+        
         schema.sizeof(2);
-        assertThat(schema.isValid(data)).isFalse(); // размер 1, а ждем 2
+        assertThat(schema.isValid(data)).isFalse(); 
 
         data.put("key2", "value2");
-        assertThat(schema.isValid(data)).isTrue();  // размер 2
+        assertThat(schema.isValid(data)).isTrue();  
 
-        // Повторный вызов sizeof заменяет ограничение
+        
         schema.sizeof(1);
-        assertThat(schema.isValid(data)).isFalse(); // размер 2, а ждем 1
+        assertThat(schema.isValid(data)).isFalse(); 
     }
 
     @Test
@@ -128,21 +123,21 @@ class ValidatorTest {
 
         Map<String, String> human2 = new HashMap<>();
         human2.put("firstName", "John");
-        human2.put("lastName", null); // null не пройдет required()
+        human2.put("lastName", null); 
         assertThat(schema.isValid(human2)).isFalse();
 
         Map<String, String> human3 = new HashMap<>();
         human3.put("firstName", "Anna");
-        human3.put("lastName", "B"); // Длина 1, не пройдет minLength(2)
+        human3.put("lastName", "B"); 
         assertThat(schema.isValid(human3)).isFalse();
 
-        // Проверка отсутствующего ключа, который обязателен
+        
         Map<String, String> human4 = new HashMap<>();
         human4.put("firstName", "John");
-        // lastName отсутствует, вернется null -> required() выдаст false
+        
         assertThat(schema.isValid(human4)).isFalse();
 
-        // Проверка дополнительных ограничений (NumberSchema в Map)
+        
         MapSchema schema2 = v.map();
         Map<String, BaseSchema<?>> numberSchemas = new HashMap<>();
         numberSchemas.put("age", v.number().required().positive());
@@ -153,11 +148,11 @@ class ValidatorTest {
         assertThat(schema2.isValid(user1)).isTrue();
 
         Map<String, Object> user2 = new HashMap<>();
-        user2.put("age", -5); // Отрицательное число не пройдет positive()
+        user2.put("age", -5); 
         assertThat(schema2.isValid(user2)).isFalse();
 
         Map<String, Object> user3 = new HashMap<>();
-        user3.put("name", "John"); // Нет ключа age, сработает required()
+        user3.put("name", "John"); 
         assertThat(schema2.isValid(user3)).isFalse();
     }
 }
