@@ -18,18 +18,17 @@ public class MapSchema extends BaseSchema<Map<?, ?>> {
         return this;
     }
 
-    public MapSchema shape(Map<String, BaseSchema<?>> schemas) {
-        this.shapes = schemas;
+    public MapSchema shape(Map<String, ? extends BaseSchema<?>> schemas) {
+        this.shapes = new HashMap<>(schemas);
         return this;
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     protected boolean validate(Map<?, ?> value) {
-
         if (size != null && value.size() != size) {
             return false;
         }
-
 
         for (Map.Entry<String, BaseSchema<?>> entry : shapes.entrySet()) {
             String key = entry.getKey();
