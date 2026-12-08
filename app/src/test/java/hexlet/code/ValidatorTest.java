@@ -2,7 +2,11 @@ package hexlet.code;
 
 import hexlet.code.schemas.NumberSchema;
 import hexlet.code.schemas.StringSchema;
+import hexlet.code.schemas.MapSchema;
 import org.junit.jupiter.api.Test;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -73,5 +77,35 @@ class ValidatorTest {
         assertThat(schema.isValid(10)).isFalse();
         assertThat(schema.isValid(9)).isTrue();
         assertThat(schema.isValid(6)).isTrue();
+    }
+
+    @Test
+    void testMapSchema() {
+        Validator v = new Validator();
+        MapSchema schema = v.map();
+
+        // Пока не вызван required(), null валиден
+        assertThat(schema.isValid(null)).isTrue();
+
+        schema.required();
+
+        assertThat(schema.isValid(null)).isFalse();
+        // Пустая мапа валидна
+        assertThat(schema.isValid(new HashMap<>())).isTrue();
+
+        Map<String, String> data = new HashMap<>();
+        data.put("key1", "value1");
+        assertThat(schema.isValid(data)).isTrue();
+
+        // Проверка размера
+        schema.sizeof(2);
+        assertThat(schema.isValid(data)).isFalse(); // размер 1, а ждем 2
+
+        data.put("key2", "value2");
+        assertThat(schema.isValid(data)).isTrue();  // размер 2
+
+        // Повторный вызов sizeof заменяет ограничение
+        schema.sizeof(1);
+        assertThat(schema.isValid(data)).isFalse(); // размер 2, а ждем 1
     }
 }
