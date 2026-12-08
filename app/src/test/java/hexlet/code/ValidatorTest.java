@@ -1,5 +1,6 @@
 package hexlet.code;
 
+import hexlet.code.schemas.BaseSchema;
 import hexlet.code.schemas.NumberSchema;
 import hexlet.code.schemas.StringSchema;
 import hexlet.code.schemas.MapSchema;
@@ -107,5 +108,56 @@ class ValidatorTest {
         // Повторный вызов sizeof заменяет ограничение
         schema.sizeof(1);
         assertThat(schema.isValid(data)).isFalse(); // размер 2, а ждем 1
+    }
+
+    @Test
+    void testMapShapeValidation() {
+        Validator v = new Validator();
+        MapSchema schema = v.map();
+
+        Map<String, BaseSchema<?>> schemas = new HashMap<>();
+        schemas.put("firstName", v.string().required());
+        schemas.put("lastName", v.string().required().minLength(2));
+
+        schema.shape(schemas);
+
+        Map<String, String> human1 = new HashMap<>();
+        human1.put("firstName", "John");
+        human1.put("lastName", "Smith");
+        assertThat(schema.isValid(human1)).isTrue();
+
+        Map<String, String> human2 = new HashMap<>();
+        human2.put("firstName", "John");
+        human2.put("lastName", null); // null не пройдет required()
+        assertThat(schema.isValid(human2)).isFalse();
+
+        Map<String, String> human3 = new HashMap<>();
+        human3.put("firstName", "Anna");
+        human3.put("lastName", "B"); // Длина 1, не пройдет minLength(2)
+        assertThat(schema.isValid(human3)).isFalse();
+
+        // Проверка отсутствующего ключа, который обязателен
+        Map<String, String> human4 = new HashMap<>();
+        human4.put("firstName", "John");
+        // lastName отсутствует, вернется null -> required() выдаст false
+        assertThat(schema.isValid(human4)).isFalse();
+
+        // Проверка дополнительных ограничений (NumberSchema в Map)
+        MapSchema schema2 = v.map();
+        Map<String, BaseSchema<?>> numberSchemas = new HashMap<>();
+        numberSchemas.put("age", v.number().required().positive());
+        schema2.shape(numberSchemas);
+
+        Map<String, Object> user1 = new HashMap<>();
+        user1.put("age", 25);
+        assertThat(schema2.isValid(user1)).isTrue();
+
+        Map<String, Object> user2 = new HashMap<>();
+        user2.put("age", -5); // Отрицательное число не пройдет positive()
+        assertThat(schema2.isValid(user2)).isFalse();
+
+        Map<String, Object> user3 = new HashMap<>();
+        user3.put("name", "John"); // Нет ключа age, сработает required()
+        assertThat(schema2.isValid(user3)).isFalse();
     }
 }
