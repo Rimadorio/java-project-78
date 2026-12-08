@@ -1,13 +1,14 @@
 package hexlet.code.schemas;
 
-public class StringSchema {
-    private boolean isRequired = false;
+public class StringSchema extends BaseSchema<String> {
     private int minLength = 0;
     private String containsSubstring = null;
 
+
+    @Override
     public StringSchema required() {
-        this.isRequired = true;
-        return this; // Возвращаем this для цепочки вызовов
+        super.required();
+        return this;
     }
 
     public StringSchema minLength(int length) {
@@ -20,22 +21,20 @@ public class StringSchema {
         return this;
     }
 
-    public boolean isValid(String value) {
-        // Правило: Пока не вызван required(), null и пустая строка валидны
-        if (value == null || value.isEmpty()) {
-            return !isRequired; // Если required true -> вернет false, иначе true
-        }
 
-        // Проверка минимальной длины
+    @Override
+    protected boolean isEmpty(String value) {
+        return value.isEmpty();
+    }
+
+    @Override
+    protected boolean validate(String value) {
         if (value.length() < minLength) {
             return false;
         }
-
-        // Проверка на содержание подстроки
         if (containsSubstring != null && !value.contains(containsSubstring)) {
             return false;
         }
-
         return true;
     }
 }
