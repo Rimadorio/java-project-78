@@ -1,9 +1,6 @@
 package hexlet.code.schemas;
 
 public class NumberSchema extends BaseSchema<Integer> {
-    private boolean isPositive = false;
-    private Integer minRange = null;
-    private Integer maxRange = null;
 
     @Override
     public NumberSchema required() {
@@ -12,29 +9,12 @@ public class NumberSchema extends BaseSchema<Integer> {
     }
 
     public NumberSchema positive() {
-        this.isPositive = true;
+        addCheck("positive", value -> value > 0);
         return this;
     }
 
     public NumberSchema range(int min, int max) {
-        this.minRange = min;
-        this.maxRange = max;
+        addCheck("range", value -> value >= min && value <= max);
         return this;
-    }
-
-    @Override
-    protected boolean validate(Integer value) {
-
-        if (isPositive && value <= 0) {
-            return false;
-        }
-
-        if (minRange != null && value < minRange) {
-            return false;
-        }
-        if (maxRange != null && value > maxRange) {
-            return false;
-        }
-        return true;
     }
 }
