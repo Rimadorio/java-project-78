@@ -8,6 +8,8 @@ group = 'hexlet.code'
 version = '1.0-SNAPSHOT'
 
 repositories {
+    // Добавлено зеркало Maven Central от Google
+    maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
     mavenCentral()
 }
 
@@ -44,6 +46,5 @@ jacocoTestCoverageVerification {
             })
     )
 }
-
 
 check.dependsOn jacocoTestCoverageVerification
