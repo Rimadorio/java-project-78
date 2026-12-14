@@ -13,4 +13,4 @@ lint:
 test:
 	./gradlew test
 
-.PHONY: build install run-dist
+.PHONY: build install run-dist lint test
